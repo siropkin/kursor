@@ -1,6 +1,6 @@
 package com.github.siropkin.kursor.keyboard
 
-import com.sun.jna.Platform
+import com.intellij.openapi.util.SystemInfo
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef
 import com.sun.jna.platform.win32.WinDef.HKL
@@ -11,15 +11,16 @@ private const val UNKNOWN = "UNK"
 
 class Keyboard {
     private var linuxConfig: LinuxConfig? = null
+    private var isJnaAvailable = true
 
     fun getLayout(): KeyboardLayout {
-        if (Platform.isLinux() && linuxConfig == null) {
+        if (SystemInfo.isLinux && linuxConfig == null) {
             linuxConfig = LinuxConfig()
         }
         return when {
-            Platform.isLinux() -> getLinuxLayout()
-            Platform.isMac() -> getMacLayout()
-            Platform.isWindows() -> getWindowsLayout()
+            SystemInfo.isLinux -> getLinuxLayout()
+            SystemInfo.isMac -> getMacLayout()
+            SystemInfo.isWindows -> getWindowsLayout()
             else -> getUnknownLayout()
         }
     }
@@ -135,14 +136,23 @@ class Keyboard {
 
     private fun getWindowsLayout(): KeyboardLayout {
         val locale = InputContext.getInstance().locale
+        val variant = try {
+            if (isJnaAvailable) getWindowsVariant() else ""
+        } catch (e: LinkageError) {
+            // IDE 2026.3 before build 263.8311 hides JNA from plugins: show the language without the variant
+            // see: https://github.com/siropkin/kursor/issues/56
+            isJnaAvailable = false
+            ""
+        }
+        return KeyboardLayout(locale.language, locale.country, variant)
+    }
+
+    private fun getWindowsVariant(): String {
         // Standard locale object does not return correct info in case user set different keyboard inputs for one language
         // see: https://github.com/siropkin/kursor/issues/4
         val user32 = User32.INSTANCE
-        val fgWindow: WinDef.HWND? = user32.GetForegroundWindow()
-        if (fgWindow == null) {
-            // Fallback: foreground window is not available, return locale-based layout
-            return KeyboardLayout(locale.language, locale.country, "")
-        }
+        // Foreground window is not available: locale-based layout, no variant
+        val fgWindow: WinDef.HWND = user32.GetForegroundWindow() ?: return ""
         val threadId = user32.GetWindowThreadProcessId(fgWindow, null) // Get the thread ID of the foreground window
         val hkl: HKL = user32.GetKeyboardLayout(threadId) // Get the keyboard layout for the thread
         // FIXME: It should be a better way how to convert pointer to string
@@ -155,8 +165,7 @@ class Keyboard {
             "0xfffffffff012" -> "00010407"
             else -> layoutId.substring(2).padStart(8, '0')
         }
-        val variant = WindowsKeyboardVariants[layoutId.uppercase()] ?: ""
-        return KeyboardLayout(locale.language, locale.country, variant)
+        return WindowsKeyboardVariants[layoutId.uppercase()] ?: ""
     }
 }
 
