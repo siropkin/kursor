@@ -13,6 +13,7 @@
                 displayName="Kursor"
         />
         <applicationService serviceImplementation="com.github.siropkin.kursor.KursorSettings"/>
+        <editorFactoryListener implementation="com.github.siropkin.kursor.KursorEditorListener"/>
         <postStartupActivity implementation="com.github.siropkin.kursor.KursorStartupActivity" />
     </extensions>
 </idea-plugin>

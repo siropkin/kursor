@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.5.1]
+
+### Fixed
+
+- Fix the text indicator drawn cut in half after the keyboard layout changes without a key press.
+- Fix `NoClassDefFoundError: com/sun/jna/Platform` on 2026.3 IDEs ([#56](https://github.com/siropkin/kursor/issues/56)). On Windows the layout variant is shown again from the IDE build 263.8311.
+- Fix a memory leak: closed projects and their editors were kept in memory ([#57](https://github.com/siropkin/kursor/issues/57)).
+
 ## [1.5.0]
 
 ### Changed
