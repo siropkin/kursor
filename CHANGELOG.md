@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Update the plugin description: donation link removed.
+- Update the plugin description.
 
 ## [1.5.1]
 
