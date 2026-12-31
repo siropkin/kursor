@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Update the plugin description: donation link removed.
+
 ## [1.5.1]
 
 ### Fixed
